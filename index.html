@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+
+    <meta name="theme-color" content="#7048e8" />
+
+    <title>업무일지</title>
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <main class="app-shell">
+      <!-- =========================
+           모바일 오버레이
+      ========================== -->
+      <div class="mobile-overlay" id="mobile-overlay"></div>
+
+      <!-- =========================
+           사이드바
+      ========================== -->
+      <aside class="sidebar" id="sidebar" aria-label="프로젝트 목록">
+        <div class="sidebar-header">
+          <div class="brand">
+            <span class="brand-mark">✓</span>
+            <span>업무일지</span>
+          </div>
+
+          <button
+            class="mobile-sidebar-close"
+            id="mobile-sidebar-close"
+            type="button"
+            aria-label="메뉴 닫기"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- 전체 업무 -->
+        <button class="nav-item active" id="all-projects" type="button">
+          <span class="nav-icon">▦</span>
+          <span>전체 업무</span>
+          <b id="all-count"></b>
+        </button>
+
+        <p class="nav-label">프로젝트</p>
+
+        <div id="project-list" class="project-list"></div>
+
+        <button class="text-button" id="add-project" type="button">
+          ＋ 프로젝트 추가
+        </button>
+
+        <div class="sidebar-bottom">
+          <button class="nav-item" id="manage-projects" type="button">
+            <span class="nav-icon">☷</span>
+            <span>프로젝트 관리</span>
+          </button>
+
+          <button class="nav-item" id="manage-data" type="button">
+            <span class="nav-icon">📊</span>
+            <span>통계</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- =========================
+           메인 영역
+      ========================== -->
+      <section class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="mobile-menu" id="mobile-menu" type="button" aria-label="메뉴">
+              ☰
+            </button>
+
+            <button
+              class="mobile-back"
+              id="mobile-back"
+              type="button"
+              aria-label="전체 프로젝트로 돌아가기"
+              hidden
+            >
+              ←
+            </button>
+
+            <div>
+              <p class="eyebrow" id="today-label"></p>
+
+              <h1 id="page-title">전체 업무</h1>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <label class="search">
+              <span>⌕</span>
+
+              <input id="search" placeholder="업무 검색" autocomplete="off" />
+            </label>
+
+            <button
+              class="account-button"
+              id="account-button"
+              hidden
+              type="button"
+            ></button>
+
+            <button class="primary" id="new-work" type="button">＋ 업무 등록</button>
+          </div>
+        </header>
+
+        <!-- =========================
+             메인 콘텐츠
+        ========================== -->
+        <div class="content">
+          <!-- 전체 프로젝트 화면 -->
+          <section id="project-home" class="project-home">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">PROJECTS</p>
+
+                <h2>프로젝트별 업무</h2>
+              </div>
+
+              <button class="secondary small-button" id="home-add-project" type="button">
+                ＋ 프로젝트
+              </button>
+            </div>
+
+            <div id="project-dashboard" class="project-dashboard"></div>
+          </section>
+
+          <!-- 업무 목록 화면 -->
+          <section id="work-view" class="work-view" hidden>
+            <div class="view-toolbar">
+              <button class="back-to-projects" id="back-to-projects" type="button">
+                ← 전체 프로젝트
+              </button>
+
+              <button
+                class="danger small-button"
+                id="delete-current-project"
+                type="button"
+                hidden
+              >
+                프로젝트 삭제
+              </button>
+            </div>
+
+            <div class="filters">
+              <div class="chips" id="periods">
+                <button class="chip active" data-period="all" type="button">전체</button>
+
+                <button class="chip" data-period="today" type="button">오늘</button>
+
+                <button class="chip" data-period="week" type="button">이번 주</button>
+
+                <button class="chip" data-period="month" type="button">이번 달</button>
+              </div>
+
+              <div class="selects">
+                <select id="status-filter">
+                  <option value="">모든 상태</option>
+
+                  <option>진행중</option>
+
+                  <option>완료</option>
+
+                  <option>보류</option>
+                </select>
+
+                <select id="type-filter">
+                  <option value="">모든 업무유형</option>
+
+                  <option>기획</option>
+
+                  <option>개발</option>
+
+                  <option>회의</option>
+
+                  <option>영업</option>
+
+                  <option>행정</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="work-list" class="work-list"></div>
+
+            <div id="empty" class="empty-state" hidden>
+              <div class="empty-icon">✦</div>
+
+              <h2>아직 기록된 업무가 없어요</h2>
+
+              <p>
+                오늘 한 일을 한 줄로 남겨보세요.<br />
+                업무명과 프로젝트만 입력하면 됩니다.
+              </p>
+
+              <button class="primary" id="empty-new-work" type="button">
+                첫 업무 기록하기
+              </button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================
+         업무 등록 / 수정
+    ========================== -->
+    <dialog id="work-dialog" class="dialog work-dialog">
+      <form id="work-form">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">빠른 기록</p>
+
+            <h2 id="work-dialog-title">새 업무</h2>
+          </div>
+
+          <button class="icon-button" type="button" data-close="work-dialog">✕</button>
+        </div>
+
+        <input type="hidden" id="work-id" />
+
+        <label>
+          업무명 <em>*</em>
+
+          <input
+            required
+            id="work-title"
+            placeholder="무엇을 했나요?"
+            autocomplete="off"
+          />
+        </label>
+
+        <label>
+          프로젝트 <em>*</em>
+
+          <select required id="work-project"></select>
+        </label>
+
+        <button class="details-toggle" type="button" id="details-toggle">
+          ＋ 상세 정보 추가
+        </button>
+
+        <div id="details" class="details" hidden>
+          <div class="two-col">
+            <label>
+              날짜
+
+              <input id="work-date" type="date" />
+            </label>
+
+            <label>
+              상태
+
+              <select id="work-status">
+                <option>진행중</option>
+
+                <option>완료</option>
+
+                <option>보류</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label>
+              업무유형
+
+              <select id="work-type">
+                <option value="">미지정</option>
+
+                <option>기획</option>
+
+                <option>개발</option>
+
+                <option>회의</option>
+
+                <option>영업</option>
+
+                <option>행정</option>
+              </select>
+            </label>
+
+            <label>
+              시작 시간
+
+              <input id="work-start" type="time" />
+            </label>
+          </div>
+
+          <label>
+            업무 내용
+
+            <textarea
+              id="work-description"
+              placeholder="무엇을 했는지 적어주세요."
+            ></textarea>
+          </label>
+
+          <label>
+            결과
+
+            <textarea id="work-result" placeholder="무엇이 완료되었나요?"></textarea>
+          </label>
+
+          <label>
+            다음 할 일
+
+            <textarea id="work-next" placeholder="이어서 할 일을 적어주세요."></textarea>
+          </label>
+
+          <label>
+            태그
+
+            <input id="work-tags" placeholder="예: 제안서, 대학 (쉼표로 구분)" />
+          </label>
+
+          <label>
+            관련 링크
+
+            <input id="work-link" type="url" placeholder="https://..." />
+          </label>
+
+          <p class="fieldset-title">담당 · 정산 정보</p>
+
+          <div class="two-col">
+            <label>
+              담당자
+
+              <input id="work-assignee" placeholder="예: 홍길동" autocomplete="off" />
+            </label>
+
+            <label>
+              강사
+
+              <input id="work-instructor" placeholder="예: 김강사" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label>
+              사업예산
+
+              <input id="work-budget" type="number" min="0" step="1000" placeholder="0" />
+            </label>
+
+            <label>
+              예상 수익
+
+              <input
+                id="work-expected-revenue"
+                type="number"
+                min="0"
+                step="1000"
+                placeholder="0"
+              />
+            </label>
+          </div>
+
+          <div class="three-col">
+            <label>
+              세금계산서 발행일
+
+              <input id="work-tax-invoice-date" type="date" />
+            </label>
+
+            <label>
+              비용 지급일
+
+              <input id="work-payment-due-date" type="date" />
+            </label>
+
+            <label>
+              대금 수령일
+
+              <input id="work-received-date" type="date" />
+            </label>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="secondary" type="button" data-close="work-dialog">취소</button>
+
+          <button class="primary" type="submit">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- =========================
+         프로젝트 등록 / 수정
+    ========================== -->
+    <dialog id="project-dialog" class="dialog">
+      <form id="project-form">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">프로젝트</p>
+
+            <h2 id="project-dialog-title">새 프로젝트</h2>
+          </div>
+
+          <button class="icon-button" type="button" data-close="project-dialog">✕</button>
+        </div>
+
+        <input type="hidden" id="project-id" />
+
+        <label>
+          카테고리
+
+          <input
+            id="project-category"
+            list="project-category-options"
+            placeholder="예: 대학, 기관, 사내업무 (직접 입력 가능)"
+            autocomplete="off"
+          />
+
+          <datalist id="project-category-options"></datalist>
+        </label>
+
+        <label>
+          프로젝트 이름 <em>*</em>
+
+          <input id="project-name" required placeholder="예: 신규사업" />
+        </label>
+
+        <label>
+          색상
+
+          <input id="project-color" type="color" value="#7048e8" />
+        </label>
+
+        <button class="details-toggle" type="button" id="project-details-toggle">
+          ＋ 세부 정보 추가
+        </button>
+
+        <div id="project-details" class="details" hidden>
+          <label>
+            프로젝트 설명 / 목표
+
+            <textarea
+              id="project-description"
+              placeholder="이 프로젝트의 목적과 주요 내용을 적어주세요."
+            ></textarea>
+          </label>
+
+          <label>
+            주요 담당자 · 연락처
+
+            <input id="project-contact" placeholder="예: 홍길동 · 010-0000-0000" />
+          </label>
+
+          <div class="two-col">
+            <label>
+              시작일
+
+              <input id="project-start-date" type="date" />
+            </label>
+
+            <label>
+              종료 예정일
+
+              <input id="project-end-date" type="date" />
+            </label>
+          </div>
+
+          <label>
+            관련 링크
+
+            <input id="project-link" type="url" placeholder="https://..." />
+          </label>
+
+          <label>
+            메모
+
+            <textarea
+              id="project-note"
+              placeholder="기억해둘 사항을 적어주세요."
+            ></textarea>
+          </label>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="secondary" type="button" data-close="project-dialog">
+            취소
+          </button>
+
+          <button class="primary" type="submit" id="project-submit">추가</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- =========================
+         프로젝트 관리
+    ========================== -->
+    <dialog id="projects-dialog" class="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">프로젝트</p>
+
+          <h2>프로젝트 관리</h2>
+        </div>
+
+        <button class="icon-button" type="button" data-close="projects-dialog">✕</button>
+      </div>
+
+      <p class="muted">
+        프로젝트 이름과 색상을 수정할 수 있습니다. 프로젝트 삭제는 해당 프로젝트 화면으로
+        들어가서 진행해 주세요.
+      </p>
+
+      <div class="manage-project-list" id="manage-project-list"></div>
+    </dialog>
+
+    <!-- =========================
+         업무 상세
+    ========================== -->
+    <dialog id="detail-dialog" class="dialog detail-dialog">
+      <div id="detail-content"></div>
+    </dialog>
+
+    <!-- =========================
+         통계 / 데이터 관리
+    ========================== -->
+    <dialog id="data-dialog" class="dialog stats-dialog">
+      <div class="stats-dialog-body">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">현황</p>
+
+            <h2>통계</h2>
+          </div>
+
+          <button class="icon-button" type="button" data-close="data-dialog">✕</button>
+        </div>
+
+        <div id="stats-content"></div>
+
+        <p class="fieldset-title">데이터 관리</p>
+
+        <p class="muted">
+          현재 데이터는 이 기기의 브라우저에 저장되며, 로그인하면 Supabase와 동기화됩니다.
+        </p>
+
+        <div class="data-actions">
+          <button class="secondary" id="export-data" type="button">
+            데이터 내보내기
+          </button>
+
+          <button class="danger" id="reset-data" type="button">모든 데이터 초기화</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- =========================
+         로그인
+    ========================== -->
+    <dialog id="auth-dialog" class="dialog auth-dialog">
+      <form id="auth-form">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">온라인 업무일지</p>
+
+            <h2>로그인</h2>
+          </div>
+        </div>
+
+        <p class="muted">
+          로그인하면 PC와 휴대폰에서 같은 업무 기록을 사용할 수 있습니다.
+        </p>
+
+        <label>
+          이메일
+
+          <input
+            id="auth-email"
+            type="email"
+            required
+            placeholder="name@example.com"
+            autocomplete="email"
+          />
+        </label>
+
+        <label>
+          비밀번호
+
+          <input
+            id="auth-password"
+            type="password"
+            required
+            minlength="6"
+            placeholder="6자 이상"
+            autocomplete="current-password"
+          />
+        </label>
+
+        <p class="auth-message" id="auth-message"></p>
+
+        <div class="dialog-actions">
+          <button class="secondary" type="button" id="sign-up">회원가입</button>
+
+          <button class="primary" type="submit">로그인</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- =========================
+         라이브러리
+    ========================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase-config.js"></script>
+
+    <script src="app.js"></script>
+  </body>
+</html>

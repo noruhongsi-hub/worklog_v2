@@ -1,0 +1,31 @@
+{
+  "name": "work-log",
+  "version": "0.1.0",
+  "description": "개인 업무일지 데스크톱 앱",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.personal.worklog",
+    "productName": "업무일지",
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.js",
+      "main.cjs"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
