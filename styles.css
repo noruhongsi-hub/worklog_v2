@@ -162,6 +162,18 @@ button {
   background: #f5f4f8;
 }
 
+.project.dragging {
+  opacity: 0.4;
+}
+
+.drag-handle {
+  flex: 0 0 auto;
+  color: #c7c4cd;
+  font-size: 13px;
+  cursor: grab;
+  line-height: 1;
+}
+
 .project-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -488,6 +500,11 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.view-toolbar-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .back-to-projects {

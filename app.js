@@ -489,8 +489,14 @@ function showProjectHome() {
 
   const deleteButton = $('#delete-current-project');
 
+  const editButton = $('#edit-current-project');
+
   if (deleteButton) {
     deleteButton.hidden = true;
+  }
+
+  if (editButton) {
+    editButton.hidden = true;
   }
 
   render();
@@ -515,8 +521,14 @@ function showProjectWorks(projectId) {
 
   const deleteButton = $('#delete-current-project');
 
+  const editButton = $('#edit-current-project');
+
   if (deleteButton) {
     deleteButton.hidden = false;
+  }
+
+  if (editButton) {
+    editButton.hidden = false;
   }
 
   render();
@@ -549,8 +561,11 @@ function renderProjects() {
           <button
             class="project ${selectedProject === p.id ? 'selected' : ''}"
             data-project="${esc(p.id)}"
+            draggable="true"
             type="button"
           >
+
+            <span class="drag-handle">⠿</span>
 
             <span
               class="dot"
@@ -870,6 +885,109 @@ function render() {
 
   renderWorks();
 }
+
+/* =========================================================
+   사이드바 프로젝트 순서 변경 (드래그)
+========================================================= */
+
+function getDragAfterElement(container, y) {
+  const elements = [...container.querySelectorAll('.project:not(.dragging)')];
+
+  return elements.reduce(
+    (closest, child) => {
+      const box = child.getBoundingClientRect();
+
+      const offset = y - box.top - box.height / 2;
+
+      if (offset < 0 && offset > closest.offset) {
+        return {
+          offset,
+          element: child
+        };
+      }
+
+      return closest;
+    },
+    {
+      offset: Number.NEGATIVE_INFINITY,
+      element: null
+    }
+  ).element;
+}
+
+$('#project-list')?.addEventListener('dragstart', (e) => {
+  const item = e.target.closest('.project');
+
+  if (!item) {
+    return;
+  }
+
+  item.classList.add('dragging');
+
+  e.dataTransfer.effectAllowed = 'move';
+});
+
+$('#project-list')?.addEventListener('dragend', (e) => {
+  const item = e.target.closest('.project');
+
+  if (item) {
+    item.classList.remove('dragging');
+  }
+});
+
+$('#project-list')?.addEventListener('dragover', (e) => {
+  e.preventDefault();
+
+  const list = $('#project-list');
+
+  const dragging = list?.querySelector('.dragging');
+
+  if (!list || !dragging) {
+    return;
+  }
+
+  const afterElement = getDragAfterElement(list, e.clientY);
+
+  if (afterElement == null) {
+    list.appendChild(dragging);
+  } else {
+    list.insertBefore(dragging, afterElement);
+  }
+});
+
+$('#project-list')?.addEventListener('drop', async (e) => {
+  e.preventDefault();
+
+  const list = $('#project-list');
+
+  if (!list) {
+    return;
+  }
+
+  const orderedIds = [...list.querySelectorAll('.project')].map(
+    (el) => el.dataset.project
+  );
+
+  orderedIds.forEach((id, index) => {
+    const p = project(id);
+
+    if (p) {
+      p.sortOrder = index;
+    }
+  });
+
+  localSave();
+
+  for (const id of orderedIds) {
+    const p = project(id);
+
+    if (p) {
+      await upsertProject(p);
+    }
+  }
+
+  render();
+});
 
 /* =========================================================
    업무 프로젝트 선택
@@ -2004,6 +2122,16 @@ $('#manage-project-list')?.addEventListener('click', (e) => {
     closeDialog('#projects-dialog');
 
     openProject(editId);
+  }
+});
+
+/* =========================================================
+   프로젝트 수정 (프로젝트 화면 안에서)
+========================================================= */
+
+$('#edit-current-project')?.addEventListener('click', () => {
+  if (selectedProject) {
+    openProject(selectedProject);
   }
 });
 
