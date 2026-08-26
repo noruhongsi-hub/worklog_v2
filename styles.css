@@ -154,6 +154,7 @@ button {
   text-align: left;
   color: #44424c;
   font: inherit;
+  min-width: 0;
 }
 
 .project:hover,
@@ -165,6 +166,8 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .dot {
