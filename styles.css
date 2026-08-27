@@ -81,6 +81,14 @@ button {
   display: grid;
   place-items: center;
   font-size: 15px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .mobile-sidebar-close {
